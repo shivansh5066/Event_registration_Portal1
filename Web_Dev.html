@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Event Registration Portal</title>
+    <style>
+        :root {
+            --bg-color: #f6f5f3;
+            --text-color: #1f1f1f;
+            --card-bg: #ffffff;
+            --primary-color: #3a2c29;
+            --accent-color: #a58d6f;
+            --border-color: #ddd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e5e5e5;
+            --card-bg: #1c1c1c;
+            --primary-color: #a58d6f;
+            --accent-color: #c0a070;
+            --border-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--primary-color), #2c2c2c);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            color: #ddd;
+        }
+
+        header h3 {
+            margin-top: 0.8rem;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--accent-color);
+            font-size: 1rem;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .theme-toggle:hover {
+            opacity: 0.9;
+        }
+
+        nav {
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: center;
+            padding: 0.8rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            margin: 0 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        nav button:hover,
+        nav button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        section {
+            display: none;
+            flex-grow: 1;
+            padding: 2rem;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .events-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .event-card h3 {
+            color: var(--primary-color);
+            margin: 0.8rem 1rem 0.3rem;
+        }
+
+        .event-card p {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            margin: 0 1rem 0.5rem;
+        }
+
+        .event-card button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin: 0.8rem 1rem 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .event-card button:hover {
+            background-color: #1c1c1c;
+        }
+
+        form {
+            background: var(--card-bg);
+            max-width: 500px;
+            margin: auto;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        form label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        form input,
+        form select {
+            width: 100%;
+            padding: 0.8rem;
+            margin-top: 0.4rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        form button {
+            margin-top: 1.5rem;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dashboard {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            max-width: 900px;
+            margin: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            border: 1px solid var(--border-color);
+            padding: 0.8rem;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        <h1>Event Registration Portal</h1>
+        <p>Register for amazing workshops and events that inspire innovation.</p>
+        <h3>“From Registration to Recognition — We’ve Got You Covered.”</h3>
+    </header>
+
+    <nav>
+        <button class="active" onclick="showSection(event,'events')">Events</button>
+        <button onclick="showSection(event,'register')">Register</button>
+        <button onclick="showSection(event,'dashboard')">Admin Dashboard</button>
+    </nav>
+
+    <section id="events" class="active">
+        <h2 style="color:var(--primary-color);margin-bottom:1rem;">Upcoming Events</h2>
+        <div class="events-container" id="eventList"></div>
+    </section>
+
+    <section id="register">
+        <h2 style="text-align:center;color:var(--primary-color);margin-bottom:1rem;">Register for an Event</h2>
+        <form id="registrationForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" required />
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" required />
+
+            <label for="phone">Contact Number:</label>
+            <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number" />
+
+            <label for="event">Select Event:</label>
+            <select id="event" required>
+                <option value="">-- Choose an Event --</option>
+            </select>
+
+            <button type="submit">Register Now</button>
+        </form>
+    </section>
+
+    <section id="dashboard">
+        <div class="dashboard">
+            <h3>Admin Dashboard</h3>
+            <input type="text" id="search" placeholder="Search by name, email, or phone..."
+                oninput="searchParticipant()" />
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Event</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="participantList"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>© 2025 Event Registration Portal | Designed by Shahil Gupta & Shivansh Shukla</footer>
+
+    <script>
+        const events = [
+            {
+                title: "AI & Machine Learning Workshop",
+                desc: "Explore the world of Artificial Intelligence with live projects.",
+                date: "Dec 15, 2025",
+                img: "ai.jpg"
+            },
+            {
+                title: "Web Development Bootcamp",
+                desc: "Master HTML, CSS, and JavaScript with hands-on experience.",
+                date: "Nov 28, 2025",
+                img: "web.jpg"
+            },
+            {
+                title: "Photography Contest",
+                desc: "Capture nature through your lens and showcase your creativity.",
+                date: "Dec 20, 2025",
+                img: "download.jpeg"
+            },
+            {
+                title: "Cybersecurity Awareness Seminar",
+                desc: "Learn how to protect your digital identity and data.",
+                date: "Jan 10, 2026",
+                img: "cyber.jpg"
+            },
+            {
+                title: "Robotics Championship",
+                desc: "Compete with the best in robotics innovation and automation.",
+                date: "Jan 22, 2026",
+                img: "download (1).jpeg"
+            },
+            {
+                title: "Entrepreneurship Summit",
+                desc: "Connect with startups and investors to boost your ideas.",
+                date: "Feb 5, 2026",
+                img: "download (2).jpeg"
+            },
+            {
+                title: "Data Science Challenge",
+                desc: "Analyze, predict, and present insights from real-world data.",
+                date: "Feb 15, 2026",
+                img: "download (3).jpeg"
+            },
+            {
+                title: "Blockchain & Web3 Seminar",
+                desc: "Understand the next-gen technology reshaping the internet.",
+                date: "Mar 1, 2026",
+                img: "download (4).jpeg"
+            }
+        ];
+
+        function showSection(e, id) {
+            document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            e.target.classList.add("active");
+        }
+
+        const eventList = document.getElementById("eventList");
+        const eventSelect = document.getElementById("event");
+        events.forEach(ev => {
+            const card = document.createElement("div");
+            card.className = "event-card";
+            card.innerHTML = `
+        <img src="${ev.img}" alt="${ev.title}" onerror="this.src='https://via.placeholder.com/400x250?text=Image+Unavailable'">
+        <h3>${ev.title}</h3>
+        <p>${ev.desc}</p>
+        <p><strong>Date:</strong> ${ev.date}</p>
+        <button onclick="openRegistration('${ev.title}')">Register</button>
+      `;
+            eventList.appendChild(card);
+
+            const option = document.createElement("option");
+            option.value = ev.title;
+            option.textContent = ev.title;
+            eventSelect.appendChild(option);
+        });
+
+        function openRegistration(eventName) {
+            document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+            document.getElementById("register").classList.add("active");
+            document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+            document.querySelector("nav button:nth-child(2)").classList.add("active");
+            document.getElementById("event").value = eventName;
+        }
+
+        const form = document.getElementById("registrationForm");
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const selectedEvent = document.getElementById("event").value;
+
+            if (!name || !email || !phone || !selectedEvent)
+                return alert("Please fill all fields.");
+
+            const participant = { name, email, phone, event: selectedEvent };
+            let participants = JSON.parse(localStorage.getItem("participants")) || [];
+            participants.push(participant);
+            localStorage.setItem("participants", JSON.stringify(participants));
+
+            alert(`Thank you, ${name}! You've successfully registered for "${selectedEvent}".`);
+            form.reset();
+            loadParticipants();
+            showSection({ target: document.querySelector("nav button:first-child") }, "events");
+        });
+
+        function loadParticipants() {
+            const tbody = document.getElementById("participantList");
+            tbody.innerHTML = "";
+            const participants = JSON.parse(localStorage.getItem("participants")) || [];
+            participants.forEach((p, i) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+          <td>${p.name}</td>
+          <td>${p.email}</td>
+          <td>${p.phone}</td>
+          <td>${p.event}</td>
+          <td><button onclick="deleteParticipant(${i})">Delete</button></td>
+        `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteParticipant(index) {
+            let participants = JSON.parse(localStorage.getItem("participants")) || [];
+            participants.splice(index, 1);
+            localStorage.setItem("participants", JSON.stringify(participants));
+            loadParticipants();
+        }
+
+        function searchParticipant() {
+            const query = document.getElementById("search").value.toLowerCase();
+            const rows = document.querySelectorAll("#participantList tr");
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? "" : "none";
+            });
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            const isDark = document.body.classList.contains("dark-mode");
+            localStorage.setItem("theme", isDark ? "dark" : "light");
+            document.querySelector(".theme-toggle").textContent = isDark ? "☀️" : "🌙";
+        }
+
+        window.onload = function () {
+            if (localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark-mode");
+                document.querySelector(".theme-toggle").textContent = "☀️";
+            }
+            loadParticipants();
+        };
+    </script>
+</body>
+
+</html>
